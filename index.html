@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a472a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>🎴 Пьяница</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        :root {
+            --primary-color: #2e7d32;
+            --primary-dark: #1b5e20;
+            --primary-light: #4caf50;
+            --accent-color: #ffc107;
+            --accent-dark: #ff9800;
+            --danger-color: #d32f2f;
+            --danger-dark: #b71c1c;
+            --bg-gradient: linear-gradient(135deg, #1a472a 0%, #2d5a3f 50%, #1a472a 100%);
+            --card-bg: #ffffff;
+            --card-red: #d32f2f;
+            --card-black: #212121;
+            --text-light: #ffffff;
+            --text-dark: #212121;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --shadow-card: 0 3px 15px rgba(0, 0, 0, 0.3);
+            --border-radius: 15px;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-light);
+            touch-action: manipulation;            position: relative;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 15px 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        /* Game Area */
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 10px;
+        }
+
+        /* Player Sections */
+        .player-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);            padding: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .player-section.bot {
+            border-top: 3px solid var(--accent-color);
+        }
+
+        .player-section.user {
+            border-bottom: 3px solid var(--primary-light);
+        }
+
+        .player-section.active {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .player-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-name .icon {
+            font-size: 1.5rem;
+        }
+
+        .card-count {
+            background: var(--accent-color);
+            color: var(--text-dark);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            min-width: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .card-count.danger {
+            background: var(--danger-color);
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Card Display */
+        .card-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+            position: relative;
+        }
+
+        .card-stack {
+            position: relative;
+            width: 80px;
+            height: 110px;
+        }
+
+        .card {
+            width: 80px;
+            height: 110px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .card.red {
+            color: var(--card-red);
+        }
+        .card.black {
+            color: var(--card-black);
+        }
+
+        .card .top {
+            text-align: left;
+            line-height: 1;
+            font-size: 1rem;
+        }
+
+        .card .center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+        }
+
+        .card .bottom {
+            text-align: right;
+            line-height: 1;
+            transform: rotate(180deg);
+            font-size: 1rem;
+        }
+
+        .card.face-down {
+            background: repeating-linear-gradient(
+                45deg,
+                #1a472a,
+                #1a472a 10px,
+                #2d5a3f 10px,
+                #2d5a3f 20px
+            );
+            border: 3px solid var(--accent-color);
+        }
+
+        .card.face-down .top,
+        .card.face-down .center,
+        .card.face-down .bottom {
+            display: none;
+        }
+
+        .card.face-down::after {
+            content: '🎴';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+        }
+        .card.winner {
+            animation: winGlow 0.5s ease;
+        }
+
+        @keyframes winGlow {
+            0%, 100% { box-shadow: var(--shadow-card); }
+            50% { box-shadow: 0 0 30px var(--accent-color); transform: scale(1.05); }
+        }
+
+        .card.shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Table Area */
+        .table-area {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 150px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .table-area::before {
+            content: '🎰 ИГРОВОЙ СТОЛ 🎰';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-color);
+            color: var(--text-dark);
+            padding: 4px 15px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);        }
+
+        .table-cards {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .vs-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            animation: vsPulse 1s infinite;
+            text-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+        }
+
+        @keyframes vsPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        .spor-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, var(--danger-color), var(--danger-dark));
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: sporPulse 0.5s infinite;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 4px 20px rgba(211, 47, 47, 0.5);
+            white-space: nowrap;
+        }
+
+        @keyframes sporPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 130px;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            color: var(--text-dark);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ffca28, var(--accent-color));
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), var(--danger-dark));
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e53935, var(--danger-color));
+            box-shadow: 0 6px 20px rgba(211, 47, 47, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #1976d2, #1565c0);
+            color: white;
+        }
+
+        .btn-info:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 15px;
+            text-align: center;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-bar .message {
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .status-bar .message.win {
+            color: var(--accent-color);
+            animation: textGlow 1s infinite;
+        }
+
+        .status-bar .message.lose {
+            color: var(--danger-color);
+        }
+
+        .status-bar .message.info {
+            color: var(--primary-light);
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: none; }
+            50% { text-shadow: 0 0 15px var(--accent-color); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;            opacity: 1;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a472a 0%, #2d5a3f 100%);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 2px solid var(--accent-color);
+            box-shadow: var(--shadow);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            color: var(--text-dark);
+            padding: 18px 20px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-dark);
+            padding: 5px;
+            line-height: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+        .modal-body {
+            padding: 20px;
+            color: var(--text-light);
+        }
+
+        .modal-body h3 {
+            color: var(--accent-color);
+            margin: 15px 0 10px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-body p {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .modal-body ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .modal-body li {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .modal-body .highlight {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--accent-color);
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Deck Selection */
+        .deck-selection {
+            display: flex;
+            gap: 15px;
+            justify-content: center;            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .deck-option {
+            flex: 1;
+            min-width: 140px;
+            max-width: 180px;
+        }
+
+        .deck-option .btn {
+            width: 100%;
+            flex-direction: column;
+            padding: 18px;
+            gap: 5px;
+        }
+
+        .deck-option .btn .deck-info {
+            font-size: 0.75rem;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        /* Game Over Screen */
+        .game-over {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .game-over .result-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-over .result-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .game-over .result-title.win {
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+        }
+        .game-over .result-title.lose {
+            color: var(--danger-color);
+        }
+
+        .game-over .result-message {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .game-over .stats {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-over .stats-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-over .stats-row:last-child {
+            border-bottom: none;
+        }
+
+        .game-over .stats-row span:first-child {
+            opacity: 0.8;
+        }
+
+        .game-over .stats-row span:last-child {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-deal {
+            animation: cardDeal 0.5s ease;
+        }
+
+        @keyframes cardDeal {
+            from { transform: translateY(-50px) rotate(-10deg); opacity: 0; }
+            to { transform: translateY(0) rotate(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                width: 70px;
+                height: 95px;
+                font-size: 1rem;
+            }
+
+            .card .center {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+                min-width: 110px;
+            }
+
+            .table-area {
+                padding: 15px;
+            }
+
+            .modal-body {
+                padding: 15px;
+            }
+
+            .deck-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .deck-option {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+        /* Hidden elements */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Card animation for collecting */
+        .card-collect {
+            animation: cardCollect 0.5s ease forwards;
+        }
+
+        @keyframes cardCollect {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.5) translateY(-100px); opacity: 0; }
+        }
+
+        /* Progress bar for deck */
+        .deck-progress {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .deck-progress .fill {
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .deck-progress .fill.user {
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+        }
+
+        .deck-progress .fill.bot {
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-dark));
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, var(--danger-color), var(--danger-dark));
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, #1976d2, #1565c0);
+        }
+
+        /* Scrollbar for modal */
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {            background: var(--accent-color);
+            border-radius: 4px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <h1>🎴 Пьяница</h1>
+            <p class="subtitle">Классическая карточная игра</p>
+        </header>
+
+        <!-- Game Area -->
+        <div class="game-area" id="gameArea">
+            <!-- Bot Section -->
+            <div class="player-section bot fade-in" id="botSection">
+                <div class="player-info">
+                    <div class="player-name">
+                        <span class="icon">🤖</span>
+                        <span>Бот</span>
+                    </div>
+                    <div class="card-count" id="botCardCount">26</div>
+                </div>
+                <div class="deck-progress">
+                    <div class="fill bot" id="botDeckProgress" style="width: 50%"></div>
+                </div>
+                <div class="card-display">
+                    <div class="card-stack" id="botCardStack">
+                        <div class="card face-down"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Area -->
+            <div class="table-area fade-in">
+                <div class="spor-indicator" id="sporIndicator">⚔️ СПОР ⚔️</div>
+                <div class="table-cards">
+                    <div class="card-stack" id="userTableCard"></div>
+                    <span class="vs-text" id="vsText">VS</span>
+                    <div class="card-stack" id="botTableCard"></div>
+                </div>
+            </div>
+
+            <!-- User Section -->
+            <div class="player-section user fade-in" id="userSection">                <div class="player-info">
+                    <div class="player-name">
+                        <span class="icon">👤</span>
+                        <span>Вы</span>
+                    </div>
+                    <div class="card-count" id="userCardCount">26</div>
+                </div>
+                <div class="deck-progress">
+                    <div class="fill user" id="userDeckProgress" style="width: 50%"></div>
+                </div>
+                <div class="card-display">
+                    <div class="card-stack" id="userCardStack">
+                        <div class="card face-down"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="status-bar fade-in">
+                <span class="message" id="statusMessage">Нажмите «Начать игру»</span>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls fade-in">
+                <button class="btn btn-primary" id="btnStart" onclick="app.showDeckSelection()">
+                    🎮 Начать
+                </button>
+                <button class="btn btn-accent" id="btnPlay" onclick="app.playTurn()" disabled>
+                    ▶️ Ход
+                </button>
+                <button class="btn btn-danger" id="btnEnd" onclick="app.endGame()" disabled>
+                    ❌ Закончить
+                </button>
+                <button class="btn btn-info" id="btnRules" onclick="app.showRules()">
+                    📖 Правила
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Deck Selection Modal -->
+    <div class="modal-overlay" id="deckModal">
+        <div class="modal fade-in">
+            <div class="modal-header">
+                <h2>🎴 Выбор колоды</h2>
+                <button class="modal-close" onclick="app.closeModal('deckModal')">&times;</button>
+            </div>            <div class="modal-body">
+                <p>Выберите тип колоды для игры:</p>
+                <div class="deck-selection">
+                    <div class="deck-option">
+                        <button class="btn btn-primary" onclick="app.startGame(36)">
+                            🃏 36 карт
+                            <span class="deck-info">6 - Туз</span>
+                        </button>
+                    </div>
+                    <div class="deck-option">
+                        <button class="btn btn-primary" onclick="app.startGame(52)">
+                            🃏 52 карты
+                            <span class="deck-info">2 - Туз</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay" id="rulesModal">
+        <div class="modal fade-in">
+            <div class="modal-header">
+                <h2>📖 Правила игры</h2>
+                <button class="modal-close" onclick="app.closeModal('rulesModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>🎯 Цель игры</h3>
+                <p>Забрать все карты себе. Проигравший остаётся без карт («пьяница»).</p>
+
+                <h3>🃏 Колода</h3>
+                <ul>
+                    <li><strong>36 карт:</strong> от 6 до Туза</li>
+                    <li><strong>52 карты:</strong> от 2 до Туза</li>
+                </ul>
+
+                <h3>📊 Ранжирование карт</h3>
+                <p>От младшей к старшей: 2(6) < 3(7) < ... < 10 < Валет < Дама < Король < Туз</p>
+
+                <h3>⚡ Особое правило</h3>
+                <p class="highlight">🔥 Самая младшая карта бьёт Туза! (6 бьёт Туза в колоде 36, 2 бьёт Туза в колоде 52)</p>
+
+                <h3>🎮 Процесс игры</h3>
+                <ul>
+                    <li>Карты раздаются поровну закрытыми</li>
+                    <li>Игроки одновременно открывают верхнюю карту</li>
+                    <li>Кто старше — забирает обе карты вниз колоды</li>
+                </ul>
+                <h3>⚔️ Спор (Базар)</h3>
+                <p>Если карты одинаковые:</p>
+                <ul>
+                    <li>Кладётся 1 карта закрыто + 1 карта открыто</li>
+                    <li>Сравниваются открытые карты</li>
+                    <li>Победитель забирает все карты</li>
+                    <li>При ничьей — спор повторяется</li>
+                </ul>
+
+                <h3>🏆 Победа и поражение</h3>
+                <ul>
+                    <li><strong>Победа:</strong> собраны все карты</li>
+                    <li><strong>Поражение:</strong> карты закончились</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="app.closeModal('rulesModal')">Понятно</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal-overlay" id="gameOverModal">
+        <div class="modal fade-in">
+            <div class="modal-header">
+                <h2 id="gameOverTitle">🎉 Игра окончена!</h2>
+                <button class="modal-close" onclick="app.closeModal('gameOverModal')">&times;</button>
+            </div>
+            <div class="modal-body game-over">
+                <div class="result-icon" id="resultIcon">🏆</div>
+                <h2 class="result-title" id="resultTitle">Победа!</h2>
+                <p class="result-message" id="resultMessage">Вы собрали все карты!</p>
+                <div class="stats">
+                    <div class="stats-row">
+                        <span>Ваши карты:</span>
+                        <span id="finalUserCards">0</span>
+                    </div>
+                    <div class="stats-row">
+                        <span>Карты бота:</span>
+                        <span id="finalBotCards">0</span>
+                    </div>
+                    <div class="stats-row">
+                        <span>Ходов сделано:</span>
+                        <span id="totalTurns">0</span>
+                    </div>
+                    <div class="stats-row">
+                        <span>Споров было:</span>
+                        <span id="totalSpors">0</span>
+                    </div>
+                </div>                <div class="controls">
+                    <button class="btn btn-primary" onclick="app.showDeckSelection(); app.closeModal('gameOverModal')">
+                        🔄 Играть снова
+                    </button>
+                    <button class="btn btn-info" onclick="app.closeModal('gameOverModal')">
+                        ✖️ Закрыть
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME APPLICATION ====================
+        const app = {
+            // Game State
+            state: {
+                deck: [],
+                userDeck: [],
+                botDeck: [],
+                tableCards: [],
+                isPlaying: false,
+                isSpor: false,
+                sporLevel: 0,
+                sporStep: 0, // 0: normal play, 1: face-down, 2: face-up (waiting for resolution)
+                deckSize: 36,
+                turnCount: 0,
+                sporCount: 0,
+                isProcessing: false
+            },
+
+            // Card Definitions
+            SUITS: ['♠', '♥', '♦', '♣'],
+            RANKS_36: ['6', '7', '8', '9', '10', 'В', 'Д', 'К', 'Т'],
+            RANKS_52: ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'В', 'Д', 'К', 'Т'],
+            
+            RANK_VALUES: {
+                '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
+                'В': 11, 'Д': 12, 'К': 13, 'Т': 14
+            },
+
+            // ==================== INITIALIZATION ====================
+            init: function() {
+                console.log('🎴 Пьяница - Инициализация игры');
+                this.updateCardDisplay();
+                this.updateTableDisplay();
+                this.setStatusMessage('Нажмите «Начать игру»', '');
+                
+                // Close modals on overlay click
+                document.querySelectorAll('.modal-overlay').forEach(overlay => {                    overlay.addEventListener('click', (e) => {
+                        if (e.target === overlay) {
+                            this.closeModal(overlay.id);
+                        }
+                    });
+                });
+                
+                // Prevent zoom on double tap
+                document.addEventListener('dblclick', (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+                
+                console.log('✅ Игра готова к работе');
+            },
+
+            // ==================== UTILITY FUNCTIONS ====================
+            shuffle: function(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            },
+
+            getSuitColor: function(suit) {
+                return (suit === '♥' || suit === '♦') ? 'red' : 'black';
+            },
+
+            getLowestRank: function() {
+                return this.state.deckSize === 36 ? '6' : '2';
+            },
+
+            // ==================== CARD COMPARISON ====================
+            compareCards: function(card1, card2) {
+                let value1 = this.RANK_VALUES[card1.rank];
+                let value2 = this.RANK_VALUES[card2.rank];
+                
+                const lowestRank = this.getLowestRank();
+                const lowestValue = this.RANK_VALUES[lowestRank];
+                const aceValue = this.RANK_VALUES['Т'];
+                
+                // Special rule: lowest card beats Ace
+                if (value1 === lowestValue && value2 === aceValue) return 1;
+                if (value2 === lowestValue && value1 === aceValue) return -1;
+                
+                if (value1 > value2) return 1;
+                if (value1 < value2) return -1;
+                return 0;
+            },
+            // ==================== DECK CREATION ====================
+            createDeck: function(size) {
+                const ranks = size === 36 ? this.RANKS_36 : this.RANKS_52;
+                const deck = [];
+                
+                for (const suit of this.SUITS) {
+                    for (const rank of ranks) {
+                        deck.push({
+                            suit: suit,
+                            rank: rank,
+                            value: this.RANK_VALUES[rank],
+                            color: this.getSuitColor(suit)
+                        });
+                    }
+                }
+                
+                return this.shuffle(deck);
+            },
+
+            // ==================== CARD RENDERING ====================
+            createCardElement: function(card, faceDown = false) {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `card ${faceDown ? 'face-down' : (card ? card.color : '')} card-deal`;
+                
+                if (!faceDown && card) {
+                    cardDiv.innerHTML = `
+                        <div class="top">${card.rank}${card.suit}</div>
+                        <div class="center">${card.suit}</div>
+                        <div class="bottom">${card.rank}${card.suit}</div>
+                    `;
+                }
+                
+                return cardDiv;
+            },
+
+            updateCardDisplay: function() {
+                // Update user card stack
+                const userStack = document.getElementById('userCardStack');
+                userStack.innerHTML = '';
+                if (this.state.userDeck.length > 0) {
+                    const topCard = this.state.userDeck[this.state.userDeck.length - 1];
+                    userStack.appendChild(this.createCardElement(topCard, false));
+                } else {
+                    userStack.innerHTML = '<div class="card face-down" style="opacity: 0.3"></div>';
+                }
+                
+                // Update bot card stack
+                const botStack = document.getElementById('botCardStack');
+                botStack.innerHTML = '';                if (this.state.botDeck.length > 0) {
+                    botStack.appendChild(this.createCardElement(null, true));
+                } else {
+                    botStack.innerHTML = '<div class="card face-down" style="opacity: 0.3"></div>';
+                }
+                
+                // Update card counts
+                document.getElementById('userCardCount').textContent = this.state.userDeck.length;
+                document.getElementById('botCardCount').textContent = this.state.botDeck.length;
+                
+                // Update deck progress bars
+                const totalCards = this.state.deckSize;
+                const userPercent = (this.state.userDeck.length / totalCards) * 100;
+                const botPercent = (this.state.botDeck.length / totalCards) * 100;
+                
+                document.getElementById('userDeckProgress').style.width = `${userPercent}%`;
+                document.getElementById('botDeckProgress').style.width = `${botPercent}%`;
+                
+                // Update card count styling
+                const userCountEl = document.getElementById('userCardCount');
+                const botCountEl = document.getElementById('botCardCount');
+                
+                userCountEl.classList.toggle('danger', this.state.userDeck.length <= 3 && this.state.userDeck.length > 0);
+                botCountEl.classList.toggle('danger', this.state.botDeck.length <= 3 && this.state.botDeck.length > 0);
+                
+                // Update active player highlight
+                document.getElementById('userSection').classList.toggle('active', this.state.isPlaying && !this.state.isProcessing);
+                document.getElementById('botSection').classList.toggle('active', false);
+            },
+
+            updateTableDisplay: function() {
+                const userTableCard = document.getElementById('userTableCard');
+                const botTableCard = document.getElementById('botTableCard');
+                
+                userTableCard.innerHTML = '';
+                botTableCard.innerHTML = '';
+                
+                this.state.tableCards.forEach((card, index) => {
+                    if (index % 2 === 0) {
+                        // User's card
+                        userTableCard.appendChild(this.createCardElement(card.card, card.faceDown));
+                    } else {
+                        // Bot's card
+                        botTableCard.appendChild(this.createCardElement(card.card, card.faceDown));
+                    }
+                });
+                
+                // Update VS text during spor
+                const vsText = document.getElementById('vsText');
+                if (this.state.isSpor) {                    if (this.state.sporStep === 1) {
+                        vsText.textContent = `СПОР ${this.state.sporLevel} (Закрыто)`;
+                    } else if (this.state.sporStep === 2) {
+                        vsText.textContent = `СПОР ${this.state.sporLevel} (Открыто)`;
+                    } else {
+                        vsText.textContent = `СПОР ${this.state.sporLevel}`;
+                    }
+                } else {
+                    vsText.textContent = 'VS';
+                }
+                
+                // Update spor indicator
+                const sporIndicator = document.getElementById('sporIndicator');
+                sporIndicator.style.display = this.state.isSpor ? 'block' : 'none';
+            },
+
+            // ==================== MODAL FUNCTIONS ====================
+            showModal: function(modalId) {
+                console.log(`📋 Открытие модального окна: ${modalId}`);
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.add('active');
+                    console.log(`✅ Модальное окно ${modalId} открыто`);
+                } else {
+                    console.error(`❌ Модальное окно ${modalId} не найдено`);
+                }
+            },
+
+            closeModal: function(modalId) {
+                console.log(`📋 Закрытие модального окна: ${modalId}`);
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.remove('active');
+                    console.log(`✅ Модальное окно ${modalId} закрыто`);
+                }
+            },
+
+            showDeckSelection: function() {
+                console.log('🎴 Выбор колоды');
+                if (this.state.isPlaying) {
+                    if (!confirm('Текущая игра будет потеряна. Начать новую?')) {
+                        return;
+                    }
+                }
+                this.showModal('deckModal');
+            },
+
+            showRules: function() {
+                console.log('📖 Показ правил');
+                this.showModal('rulesModal');            },
+
+            // ==================== GAME LOGIC ====================
+            startGame: function(deckSize) {
+                console.log(`🎮 Начало игры с колодой ${deckSize} карт`);
+                
+                // Reset game state
+                this.state.deckSize = deckSize;
+                this.state.deck = this.createDeck(deckSize);
+                this.state.userDeck = [];
+                this.state.botDeck = [];
+                this.state.tableCards = [];
+                this.state.isPlaying = true;
+                this.state.isSpor = false;
+                this.state.sporLevel = 0;
+                this.state.sporStep = 0;
+                this.state.turnCount = 0;
+                this.state.sporCount = 0;
+                this.state.isProcessing = false;
+                
+                // Deal cards
+                const totalCards = this.state.deck.length;
+                const cardsPerPlayer = Math.floor(totalCards / 2);
+                
+                for (let i = 0; i < cardsPerPlayer; i++) {
+                    this.state.userDeck.push(this.state.deck[i]);
+                    this.state.botDeck.push(this.state.deck[cardsPerPlayer + i]);
+                }
+                
+                // Close modal
+                this.closeModal('deckModal');
+                
+                // Update UI
+                this.updateCardDisplay();
+                this.updateTableDisplay();
+                
+                // Enable buttons
+                document.getElementById('btnPlay').disabled = false;
+                document.getElementById('btnEnd').disabled = false;
+                document.getElementById('btnStart').disabled = true;
+                
+                // Update status
+                this.setStatusMessage('Ваш ход! Нажмите «Ход»', 'info');
+                this.showToast('🎴 Карты розданы!', 'success');
+                
+                console.log(`✅ Игра началась. У игрока: ${this.state.userDeck.length}, у бота: ${this.state.botDeck.length}`);
+            },
+
+            playTurn: function() {
+                if (!this.state.isPlaying) {                    console.log('⚠️ Игра не активна');
+                    return;
+                }
+                
+                if (this.state.isProcessing) {
+                    console.log('⚠️ Идёт обработка, ждите...');
+                    return;
+                }
+                
+                console.log('▶️ Ход игрока');
+                this.state.isProcessing = true;
+                document.getElementById('btnPlay').disabled = true;
+                
+                // Check if players have cards
+                if (this.state.userDeck.length === 0 || this.state.botDeck.length === 0) {
+                    this.endGame();
+                    return;
+                }
+
+                // Logic for Normal Play vs Spor Steps
+                if (!this.state.isSpor) {
+                    // --- NORMAL PLAY ---
+                    this.playNormalTurn();
+                } else {
+                    // --- SPOR PLAY ---
+                    this.playSporTurn();
+                }
+            },
+
+            playNormalTurn: function() {
+                console.log('🃏 Обычный ход');
+                
+                // Play user's card
+                const userCard = this.state.userDeck.pop();
+                this.state.tableCards.push({ card: userCard, faceDown: false, player: 'user' });
+                console.log(`🃏 Игрок сыграл: ${userCard.rank}${userCard.suit}`);
+                
+                // Play bot's card
+                const botCard = this.state.botDeck.pop();
+                this.state.tableCards.push({ card: botCard, faceDown: false, player: 'bot' });
+                console.log(`🃏 Бот сыграл: ${botCard.rank}${botCard.suit}`);
+                
+                this.state.turnCount++;
+                
+                this.updateCardDisplay();
+                this.updateTableDisplay();
+                
+                // Wait 3 seconds then compare
+                setTimeout(() => {
+                    this.resolveTurn(userCard, botCard);                }, 3000);
+            },
+
+            playSporTurn: function() {
+                console.log(`⚔️ Спор ход, шаг ${this.state.sporStep}`);
+                
+                // Check if user has enough cards for current step
+                if (this.state.userDeck.length < 1) {
+                    this.setStatusMessage('❌ Недостаточно карт для спора!', 'lose');
+                    this.showToast('Недостаточно карт!', 'error');
+                    this.state.isProcessing = false;
+                    document.getElementById('btnPlay').disabled = false;
+                    setTimeout(() => this.endGame(), 1500);
+                    return;
+                }
+
+                if (this.state.sporStep === 1) {
+                    // STEP 1: Face Down Cards
+                    console.log('🃏 Спор: закрытые карты');
+                    
+                    const userDownCard = this.state.userDeck.pop();
+                    this.state.tableCards.push({ card: userDownCard, faceDown: true, player: 'user' });
+                    
+                    const botDownCard = this.state.botDeck.pop();
+                    this.state.tableCards.push({ card: botDownCard, faceDown: true, player: 'bot' });
+                    
+                    this.state.sporStep = 2; // Next step is face up
+                    
+                    this.setStatusMessage(`Спор ${this.state.sporLevel}: Нажмите «Ход», чтобы открыть карты`, 'info');
+                    this.showToast('Карты закрыты', 'info');
+                    
+                    // Re-enable button for next click (face-up cards)
+                    this.state.isProcessing = false;
+                    document.getElementById('btnPlay').disabled = false;
+                    
+                } else if (this.state.sporStep === 2) {
+                    // STEP 2: Face Up Cards
+                    console.log('🃏 Спор: открытые карты');
+                    
+                    const userUpCard = this.state.userDeck.pop();
+                    this.state.tableCards.push({ card: userUpCard, faceDown: false, player: 'user' });
+                    
+                    const botUpCard = this.state.botDeck.pop();
+                    this.state.tableCards.push({ card: botUpCard, faceDown: false, player: 'bot' });
+                    
+                    this.setStatusMessage('Сравнение карт...', 'win');
+                    
+                    // Wait 3 seconds then resolve
+                    setTimeout(() => {
+                        this.resolveSpor(userUpCard, botUpCard);                    }, 3000);
+                }
+
+                this.updateCardDisplay();
+                this.updateTableDisplay();
+            },
+
+            resolveTurn: function(userCard, botCard) {
+                const comparison = this.compareCards(userCard, botCard);
+                console.log(`📊 Сравнение: ${comparison > 0 ? 'Игрок' : comparison < 0 ? 'Бот' : 'Ничья'}`);
+                
+                if (comparison === 0) {
+                    // It's a tie - start spor
+                    this.startSpor();
+                } else {
+                    // Someone wins
+                    const winner = comparison > 0 ? 'user' : 'bot';
+                    this.collectCards(winner);
+                }
+            },
+
+            startSpor: function() {
+                this.state.isSpor = true;
+                this.state.sporLevel++;
+                this.state.sporStep = 1; // Start with face-down
+                
+                console.log(`⚔️ НАЧАЛО СПОРА #${this.state.sporLevel}`);
+                this.setStatusMessage(`⚔️ СПОР #${this.state.sporLevel}! Нажмите «Ход», чтобы положить закрытую карту`, 'win');
+                this.showToast(`Спор #${this.state.sporLevel}`, 'info');
+                this.updateTableDisplay();
+                
+                // Re-enable button so user can click to place face-down card
+                this.state.isProcessing = false;
+                document.getElementById('btnPlay').disabled = false;
+            },
+
+            resolveSpor: function(userCard, botCard) {
+                const comparison = this.compareCards(userCard, botCard);
+                console.log(`📊 Спор сравнение: ${comparison > 0 ? 'Игрок' : comparison < 0 ? 'Бот' : 'Ничья'}`);
+                
+                if (comparison === 0) {
+                    // Another tie! Continue spor loop
+                    console.log('⚔️ Спор продолжается...');
+                    this.state.sporStep = 1; // Reset to face-down for next iteration
+                    this.setStatusMessage(`Ничья в споре! Нажмите «Ход» для следующего раунда`, 'win');
+                    this.state.isProcessing = false;
+                    document.getElementById('btnPlay').disabled = false;
+                } else {
+                    // Someone wins the war
+                    this.state.sporCount++;                    this.state.isSpor = false;
+                    this.state.sporLevel = 0;
+                    this.state.sporStep = 0;
+                    console.log(`⚔️ Спор завершён. Всего споров: ${this.state.sporCount}`);
+                    
+                    const winner = comparison > 0 ? 'user' : 'bot';
+                    this.collectCards(winner);
+                }
+            },
+
+            collectCards: function(winner) {
+                const allCards = this.state.tableCards.map(tc => tc.card);
+                console.log(`🏆 ${winner === 'user' ? 'Игрок' : 'Бот'} забирает ${allCards.length} карт`);
+                
+                // Animate collection
+                const tableCards = document.querySelectorAll('#userTableCard .card, #botTableCard .card');
+                tableCards.forEach(card => {
+                    card.classList.add('card-collect');
+                });
+                
+                setTimeout(() => {
+                    // Add cards to winner's deck (at the bottom)
+                    if (winner === 'user') {
+                        this.state.userDeck = [...allCards, ...this.state.userDeck];
+                        this.setStatusMessage('🎉 Вы выиграли карты!', 'win');
+                        this.showToast('Вы выиграли!', 'success');
+                    } else {
+                        this.state.botDeck = [...allCards, ...this.state.botDeck];
+                        this.setStatusMessage('🤖 Бот выиграл карты', 'lose');
+                        this.showToast('Бот выиграл', 'error');
+                    }
+                    
+                    // Clear table
+                    this.state.tableCards = [];
+                    
+                    this.updateCardDisplay();
+                    this.updateTableDisplay();
+                    
+                    // Reset processing state
+                    this.state.isProcessing = false;
+                    document.getElementById('btnPlay').disabled = false;
+                    
+                    // Check for game over
+                    setTimeout(() => {
+                        this.checkGameOver();
+                    }, 500);
+                }, 500);
+            },
+
+            checkGameOver: function() {                if (this.state.userDeck.length === 0) {
+                    this.showGameOver(false);
+                } else if (this.state.botDeck.length === 0) {
+                    this.showGameOver(true);
+                } else {
+                    // Game continues
+                    document.getElementById('btnPlay').disabled = false;
+                    this.setStatusMessage('Ваш ход! Нажмите «Ход»', 'info');
+                }
+            },
+
+            showGameOver: function(userWon) {
+                this.state.isPlaying = false;
+                console.log(`🏆 Игра окончена. ${userWon ? 'Победа!' : 'Поражение'}`);
+                
+                const modal = document.getElementById('gameOverModal');
+                const resultIcon = document.getElementById('resultIcon');
+                const resultTitle = document.getElementById('resultTitle');
+                const resultMessage = document.getElementById('resultMessage');
+                const gameOverTitle = document.getElementById('gameOverTitle');
+                
+                if (userWon) {
+                    resultIcon.textContent = '🏆';
+                    resultTitle.textContent = 'Победа!';
+                    resultTitle.className = 'result-title win';
+                    resultMessage.textContent = 'Поздравляем! Вы собрали все карты!';
+                    gameOverTitle.textContent = '🎉 Вы победили!';
+                    this.showToast('🎉 Победа!', 'success');
+                } else {
+                    resultIcon.textContent = '😅';
+                    resultTitle.textContent = 'Поражение';
+                    resultTitle.className = 'result-title lose';
+                    resultMessage.textContent = 'Вы остались без карт. Вы — пьяница!';
+                    gameOverTitle.textContent = '😔 Игра окончена';
+                    this.showToast('😔 Поражение', 'error');
+                }
+                
+                document.getElementById('finalUserCards').textContent = this.state.userDeck.length;
+                document.getElementById('finalBotCards').textContent = this.state.botDeck.length;
+                document.getElementById('totalTurns').textContent = this.state.turnCount;
+                document.getElementById('totalSpors').textContent = this.state.sporCount;
+                
+                modal.classList.add('active');
+                
+                // Reset buttons
+                document.getElementById('btnPlay').disabled = true;
+                document.getElementById('btnEnd').disabled = true;
+                document.getElementById('btnStart').disabled = false;
+            },
+            endGame: function() {
+                if (!this.state.isPlaying && this.state.userDeck.length === 0 && this.state.botDeck.length === 0) {
+                    return;
+                }
+                
+                if (this.state.isPlaying) {
+                    if (!confirm('Закончить текущую игру?')) {
+                        return;
+                    }
+                }
+                
+                console.log('❌ Игра завершена пользователем');
+                this.state.isPlaying = false;
+                this.state.tableCards = [];
+                this.state.isSpor = false;
+                this.state.isProcessing = false;
+                
+                this.updateCardDisplay();
+                this.updateTableDisplay();
+                
+                document.getElementById('btnPlay').disabled = true;
+                document.getElementById('btnEnd').disabled = true;
+                document.getElementById('btnStart').disabled = false;
+                
+                this.setStatusMessage('Игра закончена. Нажмите «Начать»', '');
+                this.showToast('Игра завершена', 'info');
+            },
+
+            // ==================== UI HELPERS ====================
+            setStatusMessage: function(message, type) {
+                const statusEl = document.getElementById('statusMessage');
+                statusEl.textContent = message;
+                statusEl.className = 'message';
+                if (type) {
+                    statusEl.classList.add(type);
+                }
+                console.log(`📝 Статус: ${message}`);
+            },
+
+            showToast: function(message, type = 'info') {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.className = `toast ${type} show`;
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2500);
+            }
+        };
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🎴 Пьяница - Загрузка приложения');
+            app.init();
+        });
+
+        // Handle back button on mobile
+        let lastBackPress = 0;
+        document.addEventListener('backbutton', () => {
+            const now = Date.now();
+            if (now - lastBackPress < 2000) {
+                if (navigator.app && navigator.app.exitApp) {
+                    navigator.app.exitApp();
+                }
+            } else {
+                lastBackPress = now;
+                // Close any open modals
+                document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+                    app.closeModal(modal.id);
+                });
+            }
+        }, false);
+
+        // Expose app to window for debugging
+        window.app = app;
+    </script>
+</body>
+</html>
